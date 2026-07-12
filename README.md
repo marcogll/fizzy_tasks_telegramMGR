@@ -70,16 +70,42 @@ CMD ["python", "bot.py"]
 El bot usa **polling** (no requiere webhook público ni Tailscale), así que basta con
 que el contenedor tenga salida a internet.
 
-## Notas / siguientes pasos posibles
+## Roadblocks
 
-- Ahora mismo `/status` muestra las cards **abiertas** de un board (`indexed_by=all`
-  filtra "Maybe?", "Not Now" y "Done"). Si quieres ver *todo* incluyendo cerradas,
-  se puede agregar un filtro extra.
-- Para el caso que mencionaste de **notificaciones automáticas cuando cambia el
-  status** (avisar por Telegram sin que nadie tenga que pedir `/status`), eso requiere
-  un segundo proceso: o (a) un job que haga polling a `GET /activities` cada N minutos
-  y compare contra el último `id` visto, o (b) si tu plan de Fizzy expone `webhooks`
-  (está listado en el índice de la API pero no lo revisé a fondo), sería más eficiente
-  registrar un webhook que le pegue a un endpoint tuyo (por ejemplo un workflow n8n)
-  y desde ahí reenviar a Telegram. Si quieres, en el siguiente paso reviso la sección
-  de `webhooks` de la doc y lo integramos con tu n8n en vez de un poller separado.
+### API token no funciona en instancia self-hosted
+
+En la instancia cloud (`app.fizzy.do`), la API acepta `Authorization: Bearer <token>`. En la
+instancia self-hosted (`fizzy.soul23.cloud`), el módulo de autenticación de Rails rechaza el
+token:
+
+```
+Filter chain halted as :require_authentication rendered or redirected
+```
+
+El token se ve reflejado en el perfil y existe en la DB, pero el `Authentication` concern de
+Fizzy no lo procesa como mecanismo de auth en las rutas web — solo acepta cookies de sesión
+(`_fizzy_session`). Las rutas existen, los templates JSON (`index.json.jbuilder`) están, pero
+sin sesión no pasan el filtro.
+
+### Cookie de sesión HttpOnly
+
+La cookie `_fizzy_session` tiene flag `HttpOnly`, por lo que `document.cookie` no puede
+leerla desde JavaScript. Se puede copiar manualmente desde DevTools → Network →
+Request Headers → `Cookie:`, pero la cookie expira y hay que renovarla periódicamente.
+
+**La API desde el navegador funciona correctamente** — el fetch a `/1/boards` con
+`Accept: application/json` devuelve JSON real con los boards.
+
+## Next steps
+
+- [ ] **Autenticación por cookie de sesión** — modificar el bot para leer `FIZZY_SESSION_COOKIE`
+      del `.env` y enviarla como `Cookie` header en vez de `Authorization: Token`.
+      Requiere refrescar la cookie manualmente cuando expire.
+- [ ] **Login programático** — que el bot se autologuee vía magic link (POST a `/session`)
+      usando credenciales de la cuenta, para no depender de cookies manuales.
+- [ ] **Asignar responsable** — ya implementado en el flujo de `/tarea` (backend), falta
+      probarlo end-to-end cuando la auth funcione.
+- [ ] **Notificaciones automáticas** — un worker que haga polling a `/activities` y avise
+      por Telegram cuando haya cambios. Alternativa: webhooks de Fizzy → n8n → Telegram.
+- [ ] **Filtro cards cerradas** — opción en `/status` para mostrar también cards cerradas
+      (hoy solo muestra abiertas con `indexed_by=all`).
