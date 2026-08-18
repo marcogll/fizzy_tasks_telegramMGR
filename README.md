@@ -1,6 +1,38 @@
-# Fizzy → Telegram bot
+<p align="center">
+  <a href="https://soul23.mx">
+    <picture>
+      <source
+        media="(prefers-color-scheme: dark)"
+        srcset="https://raw.githubusercontent.com/marcogll/mg_data_storage/refs/heads/main/soul23/logo/soul23_logo_wh.png">
+      <source
+        media="(prefers-color-scheme: light)"
+        srcset="https://raw.githubusercontent.com/marcogll/mg_data_storage/refs/heads/main/soul23/logo/soul23_logo_blk.png">
+      <img
+        src="https://raw.githubusercontent.com/marcogll/mg_data_storage/refs/heads/main/soul23/logo/soul23_logo_blk.png"
+        width="110"
+        alt="Soul:23">
+    </picture>
+  </a>
+</p>
 
-Bot de Telegram para que tú y tu socia vean y creen tareas de Fizzy sin entrar a la app.
+<h1 align="center">Fizzy → Telegram Bot</h1>
+
+<p align="center">
+  Bot de Telegram para ver y crear tareas de Fizzy (kanban) sin entrar a la app.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3a3a3a?style=flat-square&logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/Telegram-3a3a3a?style=flat-square&logo=telegram&logoColor=white">
+</p>
+
+---
+
+## Description
+
+Bot de Telegram para gestionar tareas de Fizzy (kanban) sin entrar a la app: crea cards completas con board, columna, título, descripción, link de referencia y checklist de steps mediante asistente por botones; consulta el estado de proyectos con detalle de cada tarea abierta.
+
+Usa polling (sin webhook), por lo que basta con un contenedor con salida a internet. Implementado con python-telegram-bot y la API de Fizzy.
 
 ## Comandos
 
